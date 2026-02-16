@@ -791,23 +791,57 @@ function populateModelIdDropdown(models) {
 		option.className = "dropdown-option";
 		option.textContent = model.id;
 		option.dataset.modelId = model.id;
+		option.setAttribute("role", "option");
+		option.setAttribute("tabindex", "0");
 
 		// Add click event
 		option.addEventListener("click", () => {
-			modelIdInput.value = model.id;
-			hideDropdown();
+			selectModelOption(model.id, option);
+		});
 
-			// Remove selection from all options
-			dropdownContent.querySelectorAll(".dropdown-option").forEach((opt) => {
-				opt.classList.remove("selected");
-			});
-
-			// Add selection to clicked option
-			option.classList.add("selected");
+		// Add keyboard navigation for options
+		option.addEventListener("keydown", (e) => {
+			if (e.key === "Enter") {
+				e.preventDefault();
+				selectModelOption(model.id, option);
+			} else if (e.key === "ArrowDown") {
+				e.preventDefault();
+				const next = option.nextElementSibling;
+				if (next && next.classList.contains("dropdown-option")) {
+					next.focus();
+				}
+			} else if (e.key === "ArrowUp") {
+				e.preventDefault();
+				const prev = option.previousElementSibling;
+				if (prev && prev.classList.contains("dropdown-option")) {
+					prev.focus();
+				} else {
+					modelIdInput.focus();
+				}
+			} else if (e.key === "Escape") {
+				e.preventDefault();
+				hideDropdown();
+				modelIdInput.focus();
+			}
 		});
 
 		dropdownContent.appendChild(option);
 	});
+}
+
+function selectModelOption(modelId, optionElement) {
+	modelIdInput.value = modelId;
+	hideDropdown();
+
+	// Remove selection from all options
+	dropdownContent.querySelectorAll(".dropdown-option").forEach((opt) => {
+		opt.classList.remove("selected");
+	});
+
+	// Add selection to clicked/selected option
+	if (optionElement) {
+		optionElement.classList.add("selected");
+	}
 }
 
 // Function to populate the commit model dropdown
@@ -839,11 +873,13 @@ function populateCommitModelDropdown() {
 function showDropdown() {
 	if (dropdownContent.children.length > 0) {
 		modelIdDropdown.classList.add("show");
+		modelIdInput.setAttribute("aria-expanded", "true");
 	}
 }
 
 function hideDropdown() {
 	modelIdDropdown.classList.remove("show");
+	modelIdInput.setAttribute("aria-expanded", "false");
 }
 
 function toggleDropdown() {
@@ -955,13 +991,16 @@ function initDropdownEvents() {
 	modelIdInput.addEventListener("keydown", (event) => {
 		if (event.key === "Escape") {
 			hideDropdown();
-		} else if (event.key === "ArrowDown" && modelIdDropdown.classList.contains("show")) {
+		} else if (event.key === "ArrowDown") {
+			if (!modelIdDropdown.classList.contains("show")) {
+				showDropdown();
+			}
 			event.preventDefault();
 			const options = dropdownContent.querySelectorAll(".dropdown-option");
-			if (options.length > 0) {
-				const firstOption = options[0];
-				firstOption.focus();
-				firstOption.classList.add("selected");
+			// Filter visible options
+			const visibleOptions = Array.from(options).filter((opt) => opt.style.display !== "none");
+			if (visibleOptions.length > 0) {
+				visibleOptions[0].focus();
 			}
 		}
 	});
