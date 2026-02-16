@@ -18,7 +18,7 @@ import type {
 	AnthropicStreamChunk,
 } from "./anthropicTypes";
 
-import { isImageMimeType, isToolResultPart, collectToolResultText, convertToolsToOpenAI, mapRole } from "../utils";
+import { isImageMimeType, isToolResultPart, collectToolResultText, convertToolsToOpenAI, mapRole, sanitizeError } from "../utils";
 
 import { CommonApi } from "../commonApi";
 
@@ -400,7 +400,7 @@ export class AnthropicApi extends CommonApi<AnthropicMessage, AnthropicRequestBo
 
 		if (!response.ok) {
 			const errorText = await response.text();
-			throw new Error(`Anthropic API request failed: [${response.status}] ${response.statusText}\n${errorText}`);
+			throw new Error(`Anthropic API request failed: [${response.status}] ${response.statusText}\n${sanitizeError(errorText)}`);
 		}
 
 		if (!response.body) {

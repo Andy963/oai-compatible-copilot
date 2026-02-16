@@ -319,3 +319,21 @@ export async function executeWithRetry<T>(fn: () => Promise<T>, retryConfig: Ret
 	// This should never be reached, but TypeScript needs it
 	throw lastError || new Error("Retry failed");
 }
+
+/**
+ * Sanitize error message to prevent leaking sensitive information.
+ * @param text The error message text.
+ * @returns Sanitized error message.
+ */
+export function sanitizeError(text: string): string {
+	if (!text) {
+		return text;
+	}
+	// Redact OpenAI-like keys (sk-...)
+	let sanitized = text.replace(/sk-[a-zA-Z0-9]{32,}/g, "sk-[REDACTED]");
+	// Redact Bearer tokens
+	sanitized = sanitized.replace(/Bearer\s+[a-zA-Z0-9-._~+/]+=*/g, "Bearer [REDACTED]");
+	// Redact x-api-key headers if they appear in text (case insensitive)
+	sanitized = sanitized.replace(/x-api-key:\s*[a-zA-Z0-9-._~+/]+=*/gi, "x-api-key: [REDACTED]");
+	return sanitized;
+}

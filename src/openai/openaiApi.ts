@@ -25,6 +25,7 @@ import {
 	collectToolResultText,
 	convertToolsToOpenAI,
 	mapRole,
+	sanitizeError,
 } from "../utils";
 
 import { CommonApi } from "../commonApi";
@@ -489,7 +490,7 @@ export class OpenaiApi extends CommonApi<OpenAIChatMessage, Record<string, unkno
 
 		if (!response.ok) {
 			const errorText = await response.text();
-			throw new Error(`OpenAI API request failed: [${response.status}] ${response.statusText}\n${errorText}`);
+			throw new Error(`OpenAI API request failed: [${response.status}] ${response.statusText}\n${sanitizeError(errorText)}`);
 		}
 
 		if (!response.body) {

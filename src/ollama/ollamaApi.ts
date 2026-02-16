@@ -11,7 +11,7 @@ import type { HFModelItem } from "../types";
 
 import type { OllamaMessage, OllamaRequestBody, OllamaStreamChunk, OllamaToolCall } from "./ollamaTypes";
 
-import { isToolResultPart, collectToolResultText, convertToolsToOpenAI, mapRole } from "../utils";
+import { isToolResultPart, collectToolResultText, convertToolsToOpenAI, mapRole, sanitizeError } from "../utils";
 
 import { CommonApi } from "../commonApi";
 
@@ -292,7 +292,7 @@ export async function fetchOllamaModels(
 			console.error("[OAI Compatible Model Provider] Failed to read response text", error);
 		}
 		throw new Error(
-			`Ollama API error: [${resp.status}] ${resp.statusText}${errorText ? `\n${errorText}` : ""}\nURL: ${url}`
+			`Ollama API error: [${resp.status}] ${resp.statusText}${errorText ? `\n${sanitizeError(errorText)}` : ""}\nURL: ${url}`
 		);
 	}
 
