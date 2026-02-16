@@ -19,6 +19,7 @@ import {
 	convertToolsToOpenAI,
 	mapRole,
 	tryParseJSONObject,
+	sanitizeError,
 } from "../utils";
 
 import type {
@@ -1040,7 +1041,7 @@ export async function fetchGeminiModels(
 				console.error("[OAI Compatible Model Provider] Failed to read response text", error);
 			}
 			throw new Error(
-				`Gemini API error: [${resp.status}] ${resp.statusText}${errorText ? `\n${errorText}` : ""}\nURL: ${url.toString()}`
+				`Gemini API error: [${resp.status}] ${resp.statusText}${errorText ? `\n${sanitizeError(errorText)}` : ""}\nURL: ${url.toString()}`
 			);
 		}
 
