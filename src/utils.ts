@@ -236,10 +236,14 @@ export function collectToolResultText(pr: { content?: ReadonlyArray<unknown> }):
  * @returns Parsed object or ok:false.
  */
 export function tryParseJSONObject(text: string): { ok: true; value: Record<string, unknown> } | { ok: false } {
+	if (!text) {
+		return { ok: false };
+	}
+	const trimmed = text.trim();
+	if (trimmed.length < 2 || trimmed[0] !== "{" || trimmed[trimmed.length - 1] !== "}") {
+		return { ok: false };
+	}
 	try {
-		if (!text || !/[{]/.test(text)) {
-			return { ok: false };
-		}
 		const value = JSON.parse(text);
 		if (value && typeof value === "object" && !Array.isArray(value)) {
 			return { ok: true, value };
