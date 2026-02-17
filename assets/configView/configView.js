@@ -1,4 +1,22 @@
 const vscode = acquireVsCodeApi();
+
+const EYE_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M8 3C3.5 3 0 8 0 8s3.5 5 8 5 8-5 8-5-3.5-5-8-5zm0 9c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm0-7c-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3z"/></svg>`;
+const EYE_OFF_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M8 3c-4.5 0-8 5-8 5s.7 1 1.8 2.2l1.6-1.6C2.2 7.2 2 6 2 6s2.5-4 6-4c1.9 0 3.6 1 4.7 2.3l1.3-1.3C12.4 1.6 10.3 1 8 1zM2.4 2.3L1.1 3.6l2.3 2.3C4.2 8.3 5.9 10 8 10c2.1 0 3.8-1.7 4.6-4.1l1.3 1.3c-.5.8-1.2 1.5-1.9 2.1l1.3 1.3c1.2-1.1 2.1-2.4 2.7-3.6 0 0-3.5-5-8-5-1.7 0-3.2.7-4.4 1.8l-1.2-1.5zM8 8c-1.1 0-2-.9-2-2 0-.4.1-.7.3-1l2.7 2.7c-.3.2-.6.3-1 .3z"/></svg>`;
+
+function togglePasswordVisibility(button, input) {
+	if (input.type === "password") {
+		input.type = "text";
+		button.innerHTML = EYE_OFF_ICON;
+		button.setAttribute("aria-label", "Hide API Key");
+		button.setAttribute("title", "Hide API Key");
+	} else {
+		input.type = "password";
+		button.innerHTML = EYE_ICON;
+		button.setAttribute("aria-label", "Show API Key");
+		button.setAttribute("title", "Show API Key");
+	}
+}
+
 const state = {
 	baseUrl: "",
 	apiKey: "",
@@ -22,6 +40,13 @@ const retryEnabledInput = document.getElementById("retryEnabled");
 const maxAttemptsInput = document.getElementById("maxAttempts");
 const intervalMsInput = document.getElementById("intervalMs");
 const statusCodesInput = document.getElementById("statusCodes");
+
+const toggleApiKeyBtn = document.getElementById("toggleApiKey");
+if (toggleApiKeyBtn && apiKeyInput) {
+	toggleApiKeyBtn.addEventListener("click", () => {
+		togglePasswordVisibility(toggleApiKeyBtn, apiKeyInput);
+	});
+}
 
 // Provider management elements
 const providerTableBody = document.getElementById("providerTableBody");
@@ -131,7 +156,12 @@ document.getElementById("addProvider").addEventListener("click", () => {
 	newRow.innerHTML = `
 		<td><input type="text" class="provider-input" data-field="provider" placeholder="Provider ID" /></td>
 		<td><input type="text" class="provider-input" data-field="baseUrl" placeholder="Base URL" /></td>
-		<td><input type="password" class="provider-input" data-field="apiKey" placeholder="API Key" /></td>
+		<td>
+			<div class="input-with-toggle">
+				<input type="password" class="provider-input" data-field="apiKey" placeholder="API Key" />
+				<button type="button" class="password-toggle" aria-label="Show API Key" title="Show API Key">${EYE_ICON}</button>
+			</div>
+		</td>
 		<td>
 			<select class="provider-input" data-field="apiMode">
 				<option value="openai">OpenAI</option>
@@ -148,6 +178,15 @@ document.getElementById("addProvider").addEventListener("click", () => {
 		</td>
 	`;
 	providerTableBody.appendChild(newRow);
+
+	// Initialize password toggle for the new row
+	const toggleBtn = newRow.querySelector(".password-toggle");
+	const apiKeyInput = newRow.querySelector('.provider-input[data-field="apiKey"]');
+	if (toggleBtn && apiKeyInput) {
+		toggleBtn.addEventListener("click", () => {
+			togglePasswordVisibility(toggleBtn, apiKeyInput);
+		});
+	}
 
 	// Add event listeners for the new row
 	const saveBtn = newRow.querySelector(".save-provider-btn");
@@ -358,7 +397,12 @@ function renderProviders() {
 			<tr data-provider="${provider}">
 				<td>${provider}</td>
 				<td><input type="text" class="provider-input" data-field="baseUrl" value="${firstModel.baseUrl || ""}" placeholder="Base URL" /></td>
-				<td><input type="password" class="provider-input" data-field="apiKey" value="${state.providerKeys[provider] || ""}" placeholder="API Key" /></td>
+				<td>
+					<div class="input-with-toggle">
+						<input type="password" class="provider-input" data-field="apiKey" value="${state.providerKeys[provider] || ""}" placeholder="API Key" />
+						<button type="button" class="password-toggle" aria-label="Show API Key" title="Show API Key">${EYE_ICON}</button>
+					</div>
+				</td>
 				<td>
 					<select class="provider-input" data-field="apiMode">
 						<option value="openai" ${firstModel.apiMode === "openai" ? "selected" : ""}>OpenAI</option>
@@ -378,6 +422,19 @@ function renderProviders() {
 		.join("");
 
 	providerTableBody.innerHTML = rows;
+
+	// Initialize password toggles for all rows
+	document.querySelectorAll(".password-toggle").forEach((btn) => {
+		const row = btn.closest("tr");
+		if (row) {
+			const input = row.querySelector('.provider-input[data-field="apiKey"]');
+			if (input) {
+				btn.addEventListener("click", () => {
+					togglePasswordVisibility(btn, input);
+				});
+			}
+		}
+	});
 
 	// Populate the provider dropdown in the model form and provider info
 	state.providerInfo = {}; // Reset provider info
