@@ -237,7 +237,13 @@ export function collectToolResultText(pr: { content?: ReadonlyArray<unknown> }):
  */
 export function tryParseJSONObject(text: string): { ok: true; value: Record<string, unknown> } | { ok: false } {
 	try {
-		if (!text || !/[{]/.test(text)) {
+		if (!text) {
+			return { ok: false };
+		}
+		const trimmed = text.trim();
+		// Optimization: Early check to avoid expensive JSON.parse on incomplete or non-object strings
+		// This significantly reduces overhead when parsing streaming tool arguments
+		if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) {
 			return { ok: false };
 		}
 		const value = JSON.parse(text);
