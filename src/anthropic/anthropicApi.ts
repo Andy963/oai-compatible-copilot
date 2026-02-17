@@ -19,6 +19,7 @@ import type {
 } from "./anthropicTypes";
 
 import { isImageMimeType, isToolResultPart, collectToolResultText, convertToolsToOpenAI, mapRole } from "../utils";
+import { sanitizeError } from "../sanitizer";
 
 import { CommonApi } from "../commonApi";
 
@@ -400,7 +401,8 @@ export class AnthropicApi extends CommonApi<AnthropicMessage, AnthropicRequestBo
 
 		if (!response.ok) {
 			const errorText = await response.text();
-			throw new Error(`Anthropic API request failed: [${response.status}] ${response.statusText}\n${errorText}`);
+			const sanitizedError = sanitizeError(errorText);
+			throw new Error(`Anthropic API request failed: [${response.status}] ${response.statusText}\n${sanitizedError}`);
 		}
 
 		if (!response.body) {

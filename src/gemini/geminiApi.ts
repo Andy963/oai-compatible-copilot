@@ -11,6 +11,7 @@ import type { HFModelItem } from "../types";
 import type { OpenAIFunctionToolDef } from "../openai/openaiTypes";
 
 import { CommonApi } from "../commonApi";
+import { sanitizeError } from "../sanitizer";
 
 import {
 	isImageMimeType,
@@ -1039,8 +1040,9 @@ export async function fetchGeminiModels(
 			} catch (error) {
 				console.error("[OAI Compatible Model Provider] Failed to read response text", error);
 			}
+			const sanitizedError = sanitizeError(errorText);
 			throw new Error(
-				`Gemini API error: [${resp.status}] ${resp.statusText}${errorText ? `\n${errorText}` : ""}\nURL: ${url.toString()}`
+				`Gemini API error: [${resp.status}] ${resp.statusText}${sanitizedError ? `\n${sanitizedError}` : ""}\nURL: ${url.toString()}`
 			);
 		}
 
