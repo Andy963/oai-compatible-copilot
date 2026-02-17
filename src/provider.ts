@@ -14,6 +14,7 @@ import type { HFModelItem } from "./types";
 import type { OllamaRequestBody } from "./ollama/ollamaTypes";
 
 import { parseModelId, createRetryConfig, executeWithRetry, normalizeUserModels } from "./utils";
+import { sanitizeError } from "./sanitizer";
 
 import { prepareLanguageModelChatInformation } from "./provideModel";
 import { prepareTokenCount } from "./provideToken";
@@ -202,9 +203,10 @@ export class HuggingFaceChatModelProvider implements LanguageModelChatProvider {
 
 					if (!res.ok) {
 						const errorText = await res.text();
-						console.error("[Ollama Provider] Ollama API error response", errorText);
+						const sanitizedError = sanitizeError(errorText);
+						console.error("[Ollama Provider] Ollama API error response", sanitizedError);
 						throw new Error(
-							`Ollama API error: [${res.status}] ${res.statusText}${errorText ? `\n${errorText}` : ""}\nURL: ${url}`
+							`Ollama API error: [${res.status}] ${res.statusText}${sanitizedError ? `\n${sanitizedError}` : ""}\nURL: ${url}`
 						);
 					}
 
@@ -245,9 +247,10 @@ export class HuggingFaceChatModelProvider implements LanguageModelChatProvider {
 
 					if (!res.ok) {
 						const errorText = await res.text();
-						console.error("[Anthropic Provider] Anthropic API error response", errorText);
+						const sanitizedError = sanitizeError(errorText);
+						console.error("[Anthropic Provider] Anthropic API error response", sanitizedError);
 						throw new Error(
-							`Anthropic API error: [${res.status}] ${res.statusText}${errorText ? `\n${errorText}` : ""}\nURL: ${url}`
+							`Anthropic API error: [${res.status}] ${res.statusText}${sanitizedError ? `\n${sanitizedError}` : ""}\nURL: ${url}`
 						);
 					}
 
@@ -316,11 +319,12 @@ export class HuggingFaceChatModelProvider implements LanguageModelChatProvider {
 
 						if (!res.ok) {
 							const errorText = await res.text();
+							const sanitizedError = sanitizeError(errorText);
 							const error = new Error(
-								`Responses API error: [${res.status}] ${res.statusText}${errorText ? `\n${errorText}` : ""}\nURL: ${url}`
+								`Responses API error: [${res.status}] ${res.statusText}${sanitizedError ? `\n${sanitizedError}` : ""}\nURL: ${url}`
 							);
 							(error as { status?: number; errorText?: string }).status = res.status;
-							(error as { status?: number; errorText?: string }).errorText = errorText;
+							(error as { status?: number; errorText?: string }).errorText = sanitizedError;
 							throw error;
 						}
 
@@ -409,9 +413,10 @@ export class HuggingFaceChatModelProvider implements LanguageModelChatProvider {
 
 					if (!res.ok) {
 						const errorText = await res.text();
-						console.error("[Gemini Provider] Gemini API error response", errorText);
+						const sanitizedError = sanitizeError(errorText);
+						console.error("[Gemini Provider] Gemini API error response", sanitizedError);
 						throw new Error(
-							`Gemini API error: [${res.status}] ${res.statusText}${errorText ? `\n${errorText}` : ""}\nURL: ${url}`
+							`Gemini API error: [${res.status}] ${res.statusText}${sanitizedError ? `\n${sanitizedError}` : ""}\nURL: ${url}`
 						);
 					}
 
@@ -448,9 +453,10 @@ export class HuggingFaceChatModelProvider implements LanguageModelChatProvider {
 
 					if (!res.ok) {
 						const errorText = await res.text();
-						console.error("[OAI Compatible Model Provider] OAI Compatible API error response", errorText);
+						const sanitizedError = sanitizeError(errorText);
+						console.error("[OAI Compatible Model Provider] OAI Compatible API error response", sanitizedError);
 						throw new Error(
-							`OAI Compatible API error: [${res.status}] ${res.statusText}${errorText ? `\n${errorText}` : ""}\nURL: ${url}`
+							`OAI Compatible API error: [${res.status}] ${res.statusText}${sanitizedError ? `\n${sanitizedError}` : ""}\nURL: ${url}`
 						);
 					}
 
